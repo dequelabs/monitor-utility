@@ -27,7 +27,7 @@ function correctDataForURL(issues, pageList, projectDetails) {
     if (relevantPage?.url) {
       issues[i].url = relevantPage.url;
     }
-    addProjectNameInIssues(issues[i],projectDetails);
+    addProjectNameInIssues(issues[i], projectDetails);
     issues[i] = flattenJSON(issues[i]);
     // Map Severity Weight from Number to text.
     issues[i].weight = severityLabels[issues[i].weight] ?? "unknown";
@@ -36,23 +36,22 @@ function correctDataForURL(issues, pageList, projectDetails) {
 }
 
 function addProjectNameInIssues(issue, projectDetails) {
-  
-    issue["project"]["name"] = projectDetails[0]["name"];
+  issue["project"]["name"] = projectDetails[0]["name"];
 
-    let orgName = projectDetails[0]["organizationName"];
+  let orgName = projectDetails[0]["organizationName"];
 
-    // get position of project key
-    let projectPosition = Object.keys(issue).indexOf("project");
+  // get position of project key
+  let projectPosition = Object.keys(issue).indexOf("project");
 
-    //convert object to keyValues ["key1", "value1"] ["key2", "value2"]
-    let keyValues = Object.entries(issue);
-    // insert key value before project key
-    keyValues.splice(projectPosition, 0, ["organizationName", orgName]);
+  //convert object to keyValues ["key1", "value1"] ["key2", "value2"]
+  let keyValues = Object.entries(issue);
+  // insert key value before project key
+  keyValues.splice(projectPosition, 0, ["organizationName", orgName]);
 
-    // convert keyValue to Object
-    let newIssues = Object.fromEntries(keyValues);
-    // replace object with new object
-    issue = newIssues;
+  // convert keyValue to Object
+  let newIssues = Object.fromEntries(keyValues);
+  // replace object with new object
+  issue = newIssues;
 }
 
 async function getPages(data, agent) {
@@ -167,48 +166,57 @@ function convertJsonArrayToCSV(arr) {
 
 // Write all of the gathered issues to a JSON file and a CSV file.
 async function writeIssues(issues, projectid) {
-  
   if (issues.length >= 15000) {
     const chunkSize = 15000; // Adjust chunk size as needed
     for (let i = 0; i < issues.length; i += chunkSize) {
       const chunk = issues.slice(i, i + chunkSize);
       const chunkJson = JSON.stringify(chunk);
-      fs.writeFile(`issues-${projectid}-${i / chunkSize}.json`, chunkJson, (err) => {
+      fs.writeFile(
+        `issues-${projectid}-${i / chunkSize}.json`,
+        chunkJson,
+        (err) => {
           if (err) {
             console.error(err);
             return;
           }
-          console.log(`issues-${projectid}-${i / chunkSize}.json has been created`);
-      });
+          console.log(
+            `issues-${projectid}-${i / chunkSize}.json has been created`,
+          );
+        },
+      );
 
       let csv = convertJsonArrayToCSV(chunk);
-      fs.writeFile(`issues-${projectid}-${i / chunkSize}.csv`, csv, "utf-8", (err) => {
+      fs.writeFile(
+        `issues-${projectid}-${i / chunkSize}.csv`,
+        csv,
+        "utf-8",
+        (err) => {
           if (err) {
             console.error(err);
             return;
           }
           console.log(`issues-${projectid}.csv has been created`);
-      });
+        },
+      );
     }
-    
   } else {
-      let json = JSON.stringify(issues);
-      fs.writeFile(`issues-${projectid}.json`, json, (err) => {
-          if (err) {
-            console.error(err);
-            return;
-          }
-          console.log(`issues-${projectid}.json has been created`);
-      });
+    let json = JSON.stringify(issues);
+    fs.writeFile(`issues-${projectid}.json`, json, (err) => {
+      if (err) {
+        console.error(err);
+        return;
+      }
+      console.log(`issues-${projectid}.json has been created`);
+    });
 
-      let csv = convertJsonArrayToCSV(issues);
-      fs.writeFile(`issues-${projectid}.csv`, csv, "utf-8", (err) => {
-          if (err) {
-            console.error(err);
-            return;
-          }
-          console.log(`issues-${projectid}.csv has been created`);
-      });
+    let csv = convertJsonArrayToCSV(issues);
+    fs.writeFile(`issues-${projectid}.csv`, csv, "utf-8", (err) => {
+      if (err) {
+        console.error(err);
+        return;
+      }
+      console.log(`issues-${projectid}.csv has been created`);
+    });
   }
 }
 
@@ -282,8 +290,11 @@ module.exports = async (answers) => {
       // Update issues with correct URL
       console.log(`Correcting data for project ${projectid}...`);
       let start = Date.now();
-      issues = correctDataForURL(issues, pageList,projectDetails);
-      console.log("time taken to execute the function correctDataForURL is ",(Date.now() - start)/60000 + " minutes");
+      issues = correctDataForURL(issues, pageList, projectDetails);
+      console.log(
+        "time taken to execute the function correctDataForURL is ",
+        (Date.now() - start) / 60000 + " minutes",
+      );
 
       //Add project name to in project object in issues
       //issues = addProjectNameInIssues(issues, projectDetails);
@@ -345,14 +356,17 @@ module.exports = async (answers) => {
 
       //Get project name with specified projct id
       let projectDetails = await getProjectDetails(projectNameData, agent);
-      
+
       // Update issues with correct URL
       console.log(`Correcting data for project ${projectid}...`);
       let start = Date.now();
-      issues = correctDataForURL(issues, pageList,projectDetails);
-      console.log("time taken to execute the function correctDataForURL is ",(Date.now() - start)/60000 + " minutes");
+      issues = correctDataForURL(issues, pageList, projectDetails);
+      console.log(
+        "time taken to execute the function correctDataForURL is ",
+        (Date.now() - start) / 60000 + " minutes",
+      );
       //Add project name to in project object in issues
-     // issues = addProjectNameInIssues(issues, projectDetails);
+      // issues = addProjectNameInIssues(issues, projectDetails);
 
       // Write the issues to files
       console.log(`Preparing to output data for project ${projectid}...`);

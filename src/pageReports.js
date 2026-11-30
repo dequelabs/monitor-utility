@@ -14,11 +14,13 @@ module.exports = async (answers) => {
   // Apply scan group filter
   let filteredProjects = allAvailableProjects;
   if (scanGroups && scanGroups.trim().toLowerCase() !== "all") {
-    const filterGroups = scanGroups.split(";").map((g) => g.trim().toLowerCase());
+    const filterGroups = scanGroups
+      .split(";")
+      .map((g) => g.trim().toLowerCase());
     filteredProjects = allAvailableProjects.filter(
       (scan) =>
         scan.groups &&
-        scan.groups.some((g) => filterGroups.includes(g.name.toLowerCase()))
+        scan.groups.some((g) => filterGroups.includes(g.name.toLowerCase())),
     );
   }
 
@@ -38,7 +40,7 @@ module.exports = async (answers) => {
         allAvailableProjects.findIndex((project) => project.id === id) === -1
       ) {
         validationMessages.push(
-          `Project with ID ${id} is not available or inaccessible. Ignoring it. 🫠`
+          `Project with ID ${id} is not available or inaccessible. Ignoring it. 🫠`,
         );
       }
     });
@@ -46,7 +48,7 @@ module.exports = async (answers) => {
     projectids = projectids.filter(
       (id) =>
         !isNaN(id) &&
-        allAvailableProjects.findIndex((project) => project.id === id) !== -1
+        allAvailableProjects.findIndex((project) => project.id === id) !== -1,
     );
   }
 
@@ -76,13 +78,13 @@ module.exports = async (answers) => {
         scanId: scan.projectId,
         runNumber: scan["Run-Number"],
         totalPages: scan.allPages,
-      })
+      }),
     );
 
     // Create a single progress bar instance for all projects
     const totalPages = scanDetailsOfSelectedProjects.reduce(
       (sum, { totalPages }) => sum + totalPages,
-      0
+      0,
     );
 
     const progressBar = new cliProgress(totalPages, {
@@ -95,8 +97,8 @@ module.exports = async (answers) => {
     utilClassInstance.setProgressBar(progressBar);
 
     // Log any validation messages now that we have a progress bar
-    validationMessages.forEach(message => {
-      progressBar.log(message, 'warn');
+    validationMessages.forEach((message) => {
+      progressBar.log(message, "warn");
     });
 
     // Fetch pages for each project
@@ -124,7 +126,7 @@ module.exports = async (answers) => {
           } catch (error) {
             errors.push({ scanId, error: error.message || error });
             const errorMessage = `Error fetching pages for scan ${scanId}: ${error.message || error}`;
-            progressBar.log(errorMessage, 'error');
+            progressBar.log(errorMessage, "error");
           }
 
           results = results.concat(
@@ -171,11 +173,11 @@ module.exports = async (answers) => {
                 "Created At": createdAt,
                 "Domain URL": domainUrl,
                 ...pageMeta,
-              })
-            )
+              }),
+            ),
           );
           Promise.resolve(results);
-        })
+        }),
     );
 
     await Promise.allSettled(projectPromises);
@@ -183,10 +185,7 @@ module.exports = async (answers) => {
     // Finish the progress bar
     progressBar.finish();
 
-    await generateJSON(
-      results,
-      `pages-${Date.now()}.json`
-    );
+    await generateJSON(results, `pages-${Date.now()}.json`);
 
     // Generate Excel file
     await generateExcel(results, `pages-${Date.now()}.xlsx`);

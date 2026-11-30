@@ -4,7 +4,8 @@ const cliProgress = require("./progressbar");
 
 const utilClassInstance = require("./utils");
 
-const { getScanDetails, generateExcel, delay, generateJSON } = utilClassInstance;
+const { getScanDetails, generateExcel, delay, generateJSON } =
+  utilClassInstance;
 
 const limit = plimit(2);
 
@@ -16,11 +17,13 @@ module.exports = async ({ url, scanGroups }) => {
     let allScans = utilClassInstance.allAvailableProjects;
 
     if (scanGroups && scanGroups.trim().toLowerCase() !== "all") {
-      const filterGroups = scanGroups.split(";").map((g) => g.trim().toLowerCase());
+      const filterGroups = scanGroups
+        .split(";")
+        .map((g) => g.trim().toLowerCase());
       allScans = allScans.filter(
         (scan) =>
           scan.groups &&
-          scan.groups.some((g) => filterGroups.includes(g.name.toLowerCase()))
+          scan.groups.some((g) => filterGroups.includes(g.name.toLowerCase())),
       );
     }
 
@@ -76,8 +79,8 @@ module.exports = async ({ url, scanGroups }) => {
               retries > 0
             ) {
               const message = `Rate limit hit for scan ID ${scanId}. Retrying...`;
-              if (bar && typeof bar.log === 'function') {
-                bar.log(message, 'warn');
+              if (bar && typeof bar.log === "function") {
+                bar.log(message, "warn");
               } else {
                 console.warn(message);
               }
@@ -97,7 +100,7 @@ module.exports = async ({ url, scanGroups }) => {
         }
 
         await delay(200); // Small delay to avoid overwhelming the server
-      })
+      }),
     );
 
     await Promise.allSettled(scanPromises);
@@ -124,10 +127,7 @@ module.exports = async ({ url, scanGroups }) => {
 
     results.sort((a, b) => a["Project ID"] - b["Project ID"]);
 
-    await generateJSON(
-      results,
-      `scans-${Date.now()}.json`
-    );
+    await generateJSON(results, `scans-${Date.now()}.json`);
 
     // Generate Excel file
     await generateExcel(results, `scans-${Date.now()}.xlsx`);

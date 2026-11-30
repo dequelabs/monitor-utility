@@ -1,4 +1,5 @@
 # Branch Details:
+
 If your axe-Monitor instance version >=8.1 , then clone the branch name " https://github.com/dequelabs/monitor-utility/tree/main-8.1".  
 Else clone the **main** branch
 
@@ -10,8 +11,9 @@ Automatically fetches data from monthly Monitor scans and generates an Excel fil
 
 You will need access to the Monitor instance you want to use, including projects and scans within the organization.
 First step is to install the dependent packages by executing 'npm install' from the root of the project code.
-To run the code, from the root run 
-1. `npm run report`. 
+To run the code, from the root run
+
+1. `npm run report`.
 2. Enter the Monitor URL, making sure it does not end with a slash.
 3. Authenticate by providing API key.
 4. Select your desired operation, and press enter. Wait for sometime to get the generated report.

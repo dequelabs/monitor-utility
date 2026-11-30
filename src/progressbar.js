@@ -50,7 +50,7 @@ class CustomProgressBar {
   /**
    * Log a message without interfering with the progress bar
    */
-  log(message, type = 'info') {
+  log(message, type = "info") {
     if (!this.isTTY) {
       console.log(message);
       return;
@@ -59,16 +59,16 @@ class CustomProgressBar {
     if (this.isActive) {
       // Clear current progress bar line
       this.clearLine();
-      
+
       // Print the message
-      if (type === 'error') {
+      if (type === "error") {
         console.error(message);
-      } else if (type === 'warn') {
+      } else if (type === "warn") {
         console.warn(message);
       } else {
         console.log(message);
       }
-      
+
       // Re-render the progress bar
       this.render();
     } else {
@@ -82,9 +82,9 @@ class CustomProgressBar {
    */
   flushPendingMessages() {
     for (const { message, type } of this.pendingMessages) {
-      if (type === 'error') {
+      if (type === "error") {
         console.error(message);
-      } else if (type === 'warn') {
+      } else if (type === "warn") {
         console.warn(message);
       } else {
         console.log(message);
@@ -126,7 +126,7 @@ class CustomProgressBar {
       const percent = Math.floor((this.current / this.total) * 100);
       if (percent % 10 === 0 || this.isCompleted) {
         console.log(
-          `${this.options.message} ${percent}% (${this.current}/${this.total})`
+          `${this.options.message} ${percent}% (${this.current}/${this.total})`,
         );
       }
       return;
@@ -144,7 +144,7 @@ class CustomProgressBar {
 
     // Calculate the number of complete and incomplete characters
     const completeLength = Math.floor(
-      (this.current / this.total) * this.options.width
+      (this.current / this.total) * this.options.width,
     );
     const incompleteLength = this.options.width - completeLength;
 
@@ -166,7 +166,7 @@ class CustomProgressBar {
         etaText = `ETA: ${Math.floor(eta / 60)}m ${eta % 60}s`;
       } else {
         etaText = `ETA: ${Math.floor(eta / 3600)}h ${Math.floor(
-          (eta % 3600) / 60
+          (eta % 3600) / 60,
         )}m`;
       }
     }
