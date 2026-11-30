@@ -32,6 +32,6 @@ module.exports = {
   RATE_LIMIT: {
     THROTTLE_DELAY_MS: 200,
     DEFAULT_RETRIES: 5,
-    BASE_RETRY_DELAY_MS: 1000
-  }
+    BASE_RETRY_DELAY_MS: 1000,
+  },
 };

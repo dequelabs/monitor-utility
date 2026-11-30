@@ -63,9 +63,9 @@ class Utils {
         Error fetching projects 🔥: 
         ${error.message || error}
       `;
-      
-      if (this.progressBar && typeof this.progressBar.log === 'function') {
-        this.progressBar.log(errorMessage, 'error');
+
+      if (this.progressBar && typeof this.progressBar.log === "function") {
+        this.progressBar.log(errorMessage, "error");
       } else {
         console.error(errorMessage);
       }
@@ -95,8 +95,8 @@ class Utils {
     let {
       runNumber,
       status,
-      issues = {critical: 0, serious: 0, moderate: 0, minor: 0, total: 0},
-      pages = {critical : 0, completed: 0},
+      issues = { critical: 0, serious: 0, moderate: 0, minor: 0, total: 0 },
+      pages = { critical: 0, completed: 0 },
       violationGroups,
       score,
       queuedAt,
@@ -125,9 +125,9 @@ class Utils {
           (violationGroups || []).map(({ name, pageCount }) => [
             `${name.toUpperCase()}`,
             pageCount,
-          ])
+          ]),
         ),
-      }).sort(([a], [b]) => a.localeCompare(b))
+      }).sort(([a], [b]) => a.localeCompare(b)),
     );
 
     let result = {
@@ -150,14 +150,14 @@ class Utils {
 
   async getMultipleScanDetails(scanIds = [], needsReview = false) {
     let allScanDataRequests = scanIds.map((scanId) =>
-      limit(() => this.getScanDetails(scanId, needsReview))
+      limit(() => this.getScanDetails(scanId, needsReview)),
     );
 
     let results = await Promise.allSettled(allScanDataRequests);
     const { fulfilled } = this.logSettledResults(
-      results, 
-      'Scan Details Fetch', 
-      scanIds.map(id => `Scan ID: ${id}`)
+      results,
+      "Scan Details Fetch",
+      scanIds.map((id) => `Scan ID: ${id}`),
     );
 
     return Promise.resolve(fulfilled);
@@ -183,16 +183,16 @@ class Utils {
   async getMultipleProjectsPageData(projectObjs = []) {
     //projectObjs = [{scanId: Int, runId: Int}, ...]
     let allPageDataRequests = projectObjs.map((projectObj) =>
-      this.getPagesData(projectObj.scanId, projectObj.runNumber)
+      this.getPagesData(projectObj.scanId, projectObj.runNumber),
     );
     let results = await Promise.allSettled(allPageDataRequests);
-    
+
     const { fulfilled, rejected } = this.logSettledResults(
       results,
-      'Page Data Fetch',
-      projectObjs.map(obj => `Scan ${obj.scanId}, Run ${obj.runNumber}`)
+      "Page Data Fetch",
+      projectObjs.map((obj) => `Scan ${obj.scanId}, Run ${obj.runNumber}`),
     );
-  
+
     return results;
   }
 
@@ -214,7 +214,7 @@ class Utils {
       };
     } catch (error) {
       throw new Error(
-        `Failed to fetch issues for scan ${scanId}, run ${runNumber}, page ${page}: ${error.message}`
+        `Failed to fetch issues for scan ${scanId}, run ${runNumber}, page ${page}: ${error.message}`,
       );
     }
   }
@@ -229,7 +229,7 @@ class Utils {
   retryAxios = async (
     axiosConfig,
     retries = RATE_LIMIT.DEFAULT_RETRIES,
-    baseDelay = RATE_LIMIT.BASE_RETRY_DELAY_MS
+    baseDelay = RATE_LIMIT.BASE_RETRY_DELAY_MS,
   ) => {
     for (let i = 0; i < retries; i++) {
       try {
@@ -239,22 +239,20 @@ class Utils {
         if (status === 429 || status === 503 || !status) {
           const wait = baseDelay * Math.pow(2, i);
           const message = `⚠️ ${status || "Network"} error. Retrying in ${wait} ms...`;
-          
-          if (this.progressBar && typeof this.progressBar.log === 'function') {
-            this.progressBar.log(message, 'warn');
+
+          if (this.progressBar && typeof this.progressBar.log === "function") {
+            this.progressBar.log(message, "warn");
           } else {
             console.warn(message);
           }
-          
+
           await this.delay(wait);
         } else {
           throw err;
         }
       }
     }
-    throw new Error(
-      `❌ Failed after ${retries} retries: ${axiosConfig.url}`
-    );
+    throw new Error(`❌ Failed after ${retries} retries: ${axiosConfig.url}`);
   };
 
   generateJSON(data, fileName = "defaultName.json") {
@@ -276,20 +274,25 @@ class Utils {
       try {
         // Truncate long text values to prevent Excel cell limit error
         const MAX_CELL_LENGTH = 32000; // Leave some buffer below 32767
-      
-        const processedData = data.map(row => {
+
+        const processedData = data.map((row) => {
           const processedRow = {};
           for (const [key, value] of Object.entries(row)) {
             let cellValue = value;
 
             // Convert to string and check length
-            if (typeof cellValue === 'string' && cellValue.length > MAX_CELL_LENGTH) {
-              cellValue = cellValue.substring(0, MAX_CELL_LENGTH) + '... [TRUNCATED]';
-            } else if (cellValue && typeof cellValue === 'object') {
+            if (
+              typeof cellValue === "string" &&
+              cellValue.length > MAX_CELL_LENGTH
+            ) {
+              cellValue =
+                cellValue.substring(0, MAX_CELL_LENGTH) + "... [TRUNCATED]";
+            } else if (cellValue && typeof cellValue === "object") {
               // Handle objects by stringifying and truncating if needed
               cellValue = JSON.stringify(cellValue);
               if (cellValue.length > MAX_CELL_LENGTH) {
-                cellValue = cellValue.substring(0, MAX_CELL_LENGTH) + '... [TRUNCATED]';
+                cellValue =
+                  cellValue.substring(0, MAX_CELL_LENGTH) + "... [TRUNCATED]";
               }
             }
 
@@ -315,44 +318,45 @@ class Utils {
     });
   }
 
-   // helper function to log unfullfilled promises
+  // helper function to log unfullfilled promises
   logSettledResults(results, operation, identifiers = []) {
-    const fulfilled = results.filter(r => r.status === "fulfilled");
-    const rejected = results.filter(r => r.status === "rejected");
+    const fulfilled = results.filter((r) => r.status === "fulfilled");
+    const rejected = results.filter((r) => r.status === "rejected");
 
     if (rejected.length > 0) {
       const errorMessage = `\n❌ ${operation} - Failed: ${rejected.length}/${results.length}`;
-      
-      if (this.progressBar && typeof this.progressBar.log === 'function') {
-        this.progressBar.log(errorMessage, 'error');
+
+      if (this.progressBar && typeof this.progressBar.log === "function") {
+        this.progressBar.log(errorMessage, "error");
       } else {
         console.error(errorMessage);
       }
-      
+
       rejected.forEach((result, index) => {
-        const identifier = identifiers[results.indexOf(result)] || `Item ${index + 1}`;
+        const identifier =
+          identifiers[results.indexOf(result)] || `Item ${index + 1}`;
         const detailMessage = `  • ${identifier}: ${result.reason}`;
-        
-        if (this.progressBar && typeof this.progressBar.log === 'function') {
-          this.progressBar.log(detailMessage, 'error');
+
+        if (this.progressBar && typeof this.progressBar.log === "function") {
+          this.progressBar.log(detailMessage, "error");
         } else {
           console.error(detailMessage);
         }
       });
-      
+
       // Empty line for readability
-      if (this.progressBar && typeof this.progressBar.log === 'function') {
-        this.progressBar.log('', 'info');
+      if (this.progressBar && typeof this.progressBar.log === "function") {
+        this.progressBar.log("", "info");
       } else {
-        console.error('');
+        console.error("");
       }
     }
 
     return {
-      fulfilled: fulfilled.map(r => r.value),
+      fulfilled: fulfilled.map((r) => r.value),
       rejected,
       successCount: fulfilled.length,
-      failureCount: rejected.length
+      failureCount: rejected.length,
     };
   }
 }
